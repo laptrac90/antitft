@@ -4,3 +4,6 @@
 /dist/
 .env
 .env.*
+/clients/android/.gradle/
+/clients/android/**/build/
+/clients/android/local.properties
