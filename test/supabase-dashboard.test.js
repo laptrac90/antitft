@@ -36,7 +36,27 @@ test('local Supabase dashboard forwards same-origin API calls and blocks cross-o
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
 
-test('rejects invalid Supabase references', () => {
-  assert.throws(() => createDashboardServer('https://attacker.example'));
-  assert.throws(() => createDashboardServer('short'));
+test('accepts a Supabase project URL and forwards to that project', async () => {
+  for (const suffix of ['', '/']) {
+    let forwardedUrl;
+    const server = createDashboardServer(`https://${ref}.supabase.co${suffix}`, async url => {
+      forwardedUrl = url;
+      return Response.json({});
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/api/session`);
+      assert.equal(response.status, 200);
+      assert.equal(forwardedUrl, `https://${ref}.supabase.co/functions/v1/haven/api/session`);
+    } finally { await new Promise(resolve => server.close(resolve)); }
+  }
+});
+
+test('rejects invalid Supabase references and URLs', () => {
+  for (const input of [
+    'short', 'https://attacker.example', `http://${ref}.supabase.co`,
+    `https://${ref}.supabase.co.attacker.example`, `https://${ref}.supabase.co:444`,
+    `https://user@${ref}.supabase.co`, `https://${ref}.supabase.co/path`,
+    `https://${ref}.supabase.co?query=1`, `https://${ref}.supabase.co#fragment`,
+  ]) assert.throws(() => createDashboardServer(input), /project reference or its HTTPS project URL/);
 });

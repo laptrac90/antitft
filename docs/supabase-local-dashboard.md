@@ -26,7 +26,13 @@ The function uses Haven's existing session and device-key authentication. Gatewa
 
 ## Open the dashboard and enroll Windows
 
-In the repository folder, start the local dashboard using your project reference:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d221af3c850898cafd7ad86f02d3ae5eaa2d80b5bf3f7b3032e3f311247f127e -->
+
+In the repository folder, start the local dashboard using your 20-character project reference (or its full `https://<project-ref>.supabase.co` URL):
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```powershell
 node scripts/supabase-dashboard.js YOUR_PROJECT_REF
