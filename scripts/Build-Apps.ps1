@@ -98,9 +98,12 @@ if ($Target -in 'All', 'Windows') {
     Remove-Item -LiteralPath $archive -Force -ErrorAction SilentlyContinue
     & $compiler /nologo /target:exe /optimize+ "/out:$exe" (Join-Path $source 'HavenLauncher.cs')
     if ($LASTEXITCODE -ne 0) { throw "Windows build failed (exit $LASTEXITCODE)." }
+    & $compiler /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll "/out:$(Join-Path $folder 'HavenManager.exe')" (Join-Path $source 'HavenManager.cs')
+    if ($LASTEXITCODE -ne 0) { throw "Windows manager build failed (exit $LASTEXITCODE)." }
+    $manager = Join-Path $folder 'HavenManager.exe'
     $agent = Join-Path $folder 'HavenAgent.ps1'
     Copy-Item -LiteralPath (Join-Path $source 'HavenAgent.ps1') -Destination $agent -Force
-    Compress-Archive -LiteralPath @($exe, $agent) -DestinationPath $archive -Force
+    Compress-Archive -LiteralPath @($exe, $agent, $manager) -DestinationPath $archive -Force
     Write-Host "Windows package: $archive"
 }
 

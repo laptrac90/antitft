@@ -28,13 +28,37 @@ In **Manage devices**, create an account, enroll each device and copy the enroll
 
 <!-- coderabbit-ai-generated-section:v1:8709173a9d5be58cd7a38d2832ccbf65815f5220815d27143b5192ecd536cc02 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8732ae61c55f9d2a13792eebd6671a7f2ca88cf21fc7d122d4fa6f8928e80cbe -->
+
+## Native device management
+
+Build both apps on Windows 10 or 11 from the repository root with `.\build-apps.cmd`. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1826e99d47a45074ec1070b2122673a2820b7ea2a9155e435de50471e25d3654 -->
+
+Extract `dist\Haven-windows.zip` and open `HavenManager.exe` to manage devices. Choose **Start sharing this Windows device** to open the agent console on a device you want to share.
+
+<!-- /coderabbit-ai-generated:v1 --> Install the Android debug APK and choose **Manage devices** to manage devices, or start sharing on that phone. The manager supports account creation, sign-in, enrollment, location, alarm, lock, removal and command activity. Refresh to see updates. An enrollment key is shown once: copy it to the agent on the enrolled device. Only enroll devices you own or have permission to manage.
+
+Both apps accept the Supabase project reference or the HTTPS origin of the Haven API. Device control needs a reachable HTTPS API and database; a browser dashboard is not required. Configure the Supabase migration and Edge Function using the [deployment guide](docs/supabase-local-dashboard.md#set-up-supabase). Android and Windows sharing still require device permissions and a running agent. The Windows agent runs in a visible console. The Android APK is a debug build for testing.
+
 ## Android agent
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On Windows, run `.\build-apps.cmd` from the repository root to build both the Windows package and Android debug APK. The [build guide](docs/remote-and-build.md#build-windows-and-android-with-one-command) covers setup and output locations. On other hosts, build with Android SDK 35, build tools 34.0.0, JDK 17, and Gradle 8.9: from `clients/android`, run `./gradlew --no-daemon :app:assembleDebug`. Install the debug APK only on a test device.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Open Haven Agent, enter the HTTPS server origin and enrollment key, allow location and notifications, and start sharing. Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db3a3c48a71eb50827279b2d3459e6ca49f53bd627f5aa830d4709183730dab4 -->
+
+Open Haven Agent, enter the HTTPS server origin or Supabase project reference and enrollment key, allow location and notifications, and start sharing.
+
+<!-- /coderabbit-ai-generated:v1 --> Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
 
 <!-- coderabbit-ai-generated:v1 -->
 
