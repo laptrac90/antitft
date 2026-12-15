@@ -14,7 +14,7 @@ public static class HavenWindows {
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $server = (Read-Host 'Haven server HTTPS URL').TrimEnd('/')
 $serverUri = $null
-if (-not [Uri]::TryCreate($server, [UriKind]::Absolute, [ref]$serverUri) -or $serverUri.Scheme -ne 'https' -or $serverUri.Query -or $serverUri.Fragment -or $serverUri.AbsolutePath -ne '/') { throw 'Enter the HTTPS origin, for example https://haven.example.com.' }
+if (-not [Uri]::TryCreate($server, [UriKind]::Absolute, [ref]$serverUri) -or $serverUri.Scheme -ne 'https' -or $serverUri.UserInfo -or $serverUri.Query -or $serverUri.Fragment -or $serverUri.AbsolutePath -ne '/') { throw 'Enter the HTTPS origin, for example https://haven.example.com.' }
 $keyDirectory = Join-Path $env:LOCALAPPDATA 'Haven'
 $keyFile = Join-Path $keyDirectory 'agent.key'
 if ((Test-Path $keyFile) -and ((Read-Host 'Use the saved enrollment key? [Y/n]') -notmatch '^[Nn]')) {
