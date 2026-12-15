@@ -62,7 +62,13 @@ On Windows 10 or 11, extract the complete repository ZIP (or clone the repositor
 .\build-apps.cmd
 ```
 
-The command produces `dist\Haven-windows.zip` and `dist\Haven-android-debug.apk`. The Windows ZIP contains the EXE and its required PowerShell script. The APK is a debug build for testing, not a signed production release. The first run needs internet access, disk space, Windows PowerShell 5.1 and .NET Framework 4.8. It uses an existing JDK 17 or installs Microsoft OpenJDK 17 with winget (Windows App Installer); it may request Windows permission. If winget is unavailable, install JDK 17 manually and set `JAVA_HOME` before running the command.
+The command produces `dist\Haven-windows.zip` and `dist\Haven-android-debug.apk`. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b67a6d18f6f00328e3ed0cc79cb0f0ab6b52ed03e970b7ba635f70eaafc2b02b -->
+
+The Windows ZIP contains `HavenManager.exe`, `HavenAgent.exe`, and the agent PowerShell script. Use the manager for account and device controls; run the agent on the Windows device being shared.
+
+<!-- /coderabbit-ai-generated:v1 --> The APK is a debug build for testing, not a signed production release. The first run needs internet access, disk space, Windows PowerShell 5.1 and .NET Framework 4.8. It uses an existing JDK 17 or installs Microsoft OpenJDK 17 with winget (Windows App Installer); it may request Windows permission. If winget is unavailable, install JDK 17 manually and set `JAVA_HOME` before running the command.
 
 The command uses `ANDROID_HOME`, then `ANDROID_SDK_ROOT`, or defaults to `%LOCALAPPDATA%\Android\Sdk`. It downloads Google's Android command-line tools when needed, verifies the download, and installs SDK platform 35 and build tools 34.0.0. Review and accept the Android SDK terms and package licenses when prompted. It uses the repository's Gradle wrapper, which downloads Gradle and dependencies on the first build. If the required tools are already installed, it reuses them. Run the command again after correcting any reported error; it returns a nonzero exit code if a build fails.
 
@@ -101,4 +107,10 @@ With USB debugging enabled on a test phone, connect it by USB and approve the pr
 & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r .\dist\Haven-android-debug.apk
 ```
 
-Open Haven Agent, enter the Haven HTTPS URL and enrollment key, then start sharing. Grant location and notification permissions as prompted. Enable device administrator in the app for lock requests. After a device or process restart, start sharing again. The APK is signed with a debug key for testing; distribute a separately signed release build for production use.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e08156c6364abac2c04dc82af489c8778ad01fb866799c341ae3ecc8cd323cd -->
+
+Open Haven Agent, enter the Haven HTTPS URL or Supabase project reference and enrollment key, then start sharing. Choose **Manage devices** in the app to manage devices directly.
+
+<!-- /coderabbit-ai-generated:v1 --> Grant location and notification permissions as prompted. Enable device administrator in the app for lock requests. After a device or process restart, start sharing again. The APK is signed with a debug key for testing; distribute a separately signed release build for production use.

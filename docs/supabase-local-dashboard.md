@@ -42,4 +42,10 @@ Open `http://127.0.0.1:4173`, choose **Manage devices**, sign in or create an ac
 
 Rebuild the Windows package with `.\build-apps.cmd -Target Windows`, extract it, and start the agent. Enter the project reference or its `https://<project-ref>.supabase.co` URL, then the enrollment key. Type `YES` to start and keep the agent console open. The agent can continue to connect while the local dashboard is closed.
 
-The Android agent currently requires the separately hosted Haven dashboard HTTPS URL described in the original guide.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dff6c591d25e893c81c6b31af045da80f5b9fbcdeba82172e574f1d6088e98ef -->
+
+The Android agent and native manager also accept the Supabase project reference. The Windows package includes `HavenManager.exe`, which manages devices directly without running this local dashboard. On Android, choose **Manage devices** in Haven Agent. Both use the same Supabase Edge Function and account.
+
+<!-- /coderabbit-ai-generated:v1 -->

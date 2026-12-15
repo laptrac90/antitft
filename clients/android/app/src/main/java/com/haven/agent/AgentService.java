@@ -48,7 +48,7 @@ public class AgentService extends Service implements LocationListener {
         notifications.createNotificationChannel(new NotificationChannel("haven-sharing", "Haven device sharing", NotificationManager.IMPORTANCE_LOW));
         notifications.cancel(2);
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification notice = new Notification.Builder(this, "haven-sharing").setContentTitle("Haven sharing is active").setContentText("Check the dashboard for connection status. Tap to open.").setSmallIcon(android.R.drawable.ic_lock_lock).setContentIntent(open).setOngoing(true).build();
+        Notification notice = new Notification.Builder(this, "haven-sharing").setContentTitle("Haven sharing is active").setContentText("Check Manage devices for connection status. Tap to open.").setSmallIcon(android.R.drawable.ic_lock_lock).setContentIntent(open).setOngoing(true).build();
         try {
             startForeground(1, notice);
             locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
