@@ -2,9 +2,12 @@ const $ = id => document.getElementById(id);
 let currentEmail = null;
 let refreshTimer = null;
 async function request(path, options = {}) {
-  const response = await fetch(path, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }, cache: 'no-store' });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Request failed.');
+  let response;
+  try { response = await fetch(path, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers }, cache: 'no-store' }); }
+  catch { throw new Error('Could not reach the server. Check your connection and try again.'); }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error || 'Request failed.');
+  if (!data) throw new Error('Invalid response from the server.');
   return data;
 }
 function message(text) { $('manageMessage').textContent = text; }
@@ -18,7 +21,7 @@ function signedIn(email) {
 function signedOut() {
   currentEmail = null; clearInterval(refreshTimer);
   $('dashboardSection').classList.add('hidden'); $('authSection').classList.remove('hidden');
-  $('enrollResult').classList.add('hidden'); $('enrollToken').textContent = ''; $('deviceList').replaceChildren(); $('commandList').replaceChildren();
+  $('enrollResult').classList.add('hidden'); $('enrollToken').textContent = ''; $('enrollMessage').textContent = ''; $('deviceList').replaceChildren(); $('commandList').replaceChildren();
 }
 async function authenticate(kind) {
   if (!$('authForm').reportValidity()) return;
@@ -31,12 +34,17 @@ $('logoutButton').addEventListener('click', async () => { try { await request('/
 $('refreshButton').addEventListener('click', loadDevices);
 $('enrollForm').addEventListener('submit', async event => {
   event.preventDefault();
+  const button = $('enrollButton');
+  if (button.disabled) return;
+  button.disabled = true; button.textContent = 'Creating enrollment key…'; $('enrollMessage').textContent = '';
   try {
     const result = await request('/api/devices', { method: 'POST', body: JSON.stringify({ name: $('enrollName').value, platform: $('enrollPlatform').value, capabilities: ['location', 'alarm', 'lock'] }) });
-    $('enrollToken').textContent = result.token; $('enrollResult').classList.remove('hidden'); $('enrollName').value = ''; $('enrollConsent').checked = false; message('Device enrolled. Copy the key to its agent.'); await loadDevices();
-  } catch (error) { message(error.message); }
+    $('enrollToken').textContent = result.token; $('enrollResult').classList.remove('hidden'); $('enrollName').value = ''; $('enrollConsent').checked = false; $('enrollMessage').textContent = 'Device enrolled. Copy the key to its agent.';
+    $('enrollResult').scrollIntoView({ block: 'nearest' }); await loadDevices();
+  } catch (error) { $('enrollMessage').textContent = error.message; }
+  finally { button.disabled = false; button.textContent = 'Create enrollment key →'; }
 });
-$('copyToken').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('enrollToken').textContent); message('Enrollment key copied.'); } catch { message('Select and copy the enrollment key.'); } });
+$('copyToken').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('enrollToken').textContent); $('enrollMessage').textContent = 'Enrollment key copied.'; } catch { $('enrollMessage').textContent = 'Select and copy the enrollment key.'; } });
 function make(tag, text, className) { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; return node; }
 async function action(device, type) {
   try {
