@@ -5,7 +5,9 @@ import { webFiles, webHeaders } from '../web-assets.js';
 import { fileURLToPath } from 'node:url';
 
 export function createDashboardServer(reference, fetchUpstream = fetch) {
-if (!/^[a-z0-9]{20}$/.test(reference || '')) throw new Error('Provide the 20-character Supabase project reference.');
+const projectUrl = /^https:\/\/([a-z0-9]{20})\.supabase\.co\/?$/.exec(reference || '');
+if (projectUrl) reference = projectUrl[1];
+if (!/^[a-z0-9]{20}$/.test(reference || '')) throw new Error('Provide the 20-character Supabase project reference or its HTTPS project URL.');
 const project = `https://${reference}.supabase.co`;
 const root = join(import.meta.dirname, '..');
 const files = new Set(webFiles);
