@@ -50,28 +50,27 @@ try {
 
 After importing, point the agents at the new HTTPS URL and continue using their existing enrollment keys. The import refuses a nonempty target.
 
-## Build Windows and Android from Windows PowerShell
+<!-- coderabbit-ai-generated:v1 -->
 
-These commands assume a Windows 10 or 11 PC with Windows PowerShell 5.1, .NET Framework 4.8 and the repository checked out. Run them from the repository root. For Android, install JDK 17 and the [Android SDK Command-line Tools](https://developer.android.com/studio/command-line/sdkmanager) (the Android Studio SDK Manager has an **Android SDK Command-line Tools (latest)** entry).
+<!-- coderabbit-ai-generated-section:v1:f61350765fa1f90363132e544c39f1c87934d035cda63faad692f2d3817eb463 -->
+
+## Build Windows and Android with one command
+
+On Windows 10 or 11, extract the complete repository ZIP (or clone the repository) and open PowerShell in the folder containing `build-apps.cmd`, `scripts`, and `clients`. If the ZIP contains an outer folder, open the inner folder first. Use your actual ZIP filename; `Haven-source.zip` is not a required filename. If `build-apps.cmd` or `scripts\Build-Apps.ps1` is missing, download the complete source rather than an individual file.
 
 ```powershell
-# Install a JDK if you do not already have one.
-winget install --exact --id Microsoft.OpenJDK.17 --accept-source-agreements --accept-package-agreements
-
-# Adjust these paths if your JDK or SDK is in a different folder.
-$env:JAVA_HOME = (Get-ChildItem "$env:ProgramFiles\Microsoft" -Directory -Filter 'jdk-17*' |
-    Sort-Object Name -Descending | Select-Object -First 1).FullName
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-$env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
-$sdkmanager = "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat"
-
-& $sdkmanager --licenses
-& $sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;34.0.0'
-if ($LASTEXITCODE -ne 0) { throw 'Android SDK installation failed' }
-
-# Build both; alternatively pass -Target Windows or -Target Android.
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-Apps.ps1 -Target All
+.\build-apps.cmd
 ```
+
+The command produces `dist\Haven-windows.zip` and `dist\Haven-android-debug.apk`. The Windows ZIP contains the EXE and its required PowerShell script. The APK is a debug build for testing, not a signed production release. The first run needs internet access, disk space, Windows PowerShell 5.1 and .NET Framework 4.8. It uses an existing JDK 17 or installs Microsoft OpenJDK 17 with winget (Windows App Installer); it may request Windows permission. If winget is unavailable, install JDK 17 manually and set `JAVA_HOME` before running the command.
+
+The command uses `ANDROID_HOME`, then `ANDROID_SDK_ROOT`, or defaults to `%LOCALAPPDATA%\Android\Sdk`. It downloads Google's Android command-line tools when needed, verifies the download, and installs SDK platform 35 and build tools 34.0.0. Review and accept the Android SDK terms and package licenses when prompted. It uses the repository's Gradle wrapper, which downloads Gradle and dependencies on the first build. If the required tools are already installed, it reuses them. Run the command again after correcting any reported error; it returns a nonzero exit code if a build fails.
+
+To build only one target, use `.\build-apps.cmd -Target Windows` or `.\build-apps.cmd -Target Android`. For Android on a non-Windows host, use PowerShell with JDK 17 and the documented SDK packages already installed: `pwsh -File ./scripts/Build-Apps.ps1 -Target Android`.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Run the Windows agent
 

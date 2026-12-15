@@ -24,9 +24,17 @@ For an internet deployment with Supabase Postgres and Vercel HTTPS, follow the [
 
 In **Manage devices**, create an account, enroll each device and copy the enrollment key directly into that device's agent. Treat the key as a password; it is displayed only once. Removing a device revokes its key and deletes its stored location and commands. The dashboard shows a command as pending, claimed, completed, failed, expired, or unknown. A claimed command whose result cannot be reported becomes unknown rather than being replayed automatically.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8709173a9d5be58cd7a38d2832ccbf65815f5220815d27143b5192ecd536cc02 -->
+
 ## Android agent
 
-Build with Android SDK 35, build tools 34.0.0, JDK 17, and Gradle 8.9: from `clients/android`, run `./gradlew --no-daemon :app:assembleDebug` (or follow the PowerShell build guide). Install the debug APK only on a test device. Open Haven Agent, enter the HTTPS server origin and enrollment key, allow location and notifications, and start sharing. Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
+On Windows, run `.\build-apps.cmd` from the repository root to build both the Windows package and Android debug APK. The [build guide](docs/remote-and-build.md#build-windows-and-android-with-one-command) covers setup and output locations. On other hosts, build with Android SDK 35, build tools 34.0.0, JDK 17, and Gradle 8.9: from `clients/android`, run `./gradlew --no-daemon :app:assembleDebug`. Install the debug APK only on a test device.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Open Haven Agent, enter the HTTPS server origin and enrollment key, allow location and notifications, and start sharing. Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
 
 ## Windows agent
 
