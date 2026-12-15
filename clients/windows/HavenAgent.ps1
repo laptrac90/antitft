@@ -68,7 +68,7 @@ try {
       $result = Invoke-RestMethod -Uri "$server/api/agent/heartbeat" -Method Post -Headers $headers -ContentType 'application/json' -Body (ConvertTo-Json -InputObject $payload -Compress) -TimeoutSec 15
       foreach ($command in $result.commands) {
         if (-not $handled.Add($command.id)) { continue }
-        try { Invoke-RestMethod -Uri "$server/api/agent/commands/$($command.id)/claim" -Method Post -Headers $headers -ContentType 'application/json' -Body '{}' -TimeoutSec 15 | Out-Null } catch { continue }
+        try { Invoke-RestMethod -Uri "$server/api/agent/commands/$($command.id)/claim" -Method Post -Headers $headers -ContentType 'application/json' -Body '{}' -TimeoutSec 15 | Out-Null } catch { [void]$handled.Remove($command.id); continue }
         $status = 'completed'; $detail = ''
         try {
           switch ($command.type) {

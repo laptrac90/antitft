@@ -14,6 +14,7 @@ import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import java.net.URI;
 
@@ -35,7 +36,8 @@ public class MainActivity extends Activity {
         Button start = new Button(this); start.setText("Start sharing"); start.setOnClickListener(v -> startSharing()); layout.addView(start);
         Button stop = new Button(this); stop.setText("Stop sharing & alarm"); stop.setOnClickListener(v -> { stopService(new Intent(this, AgentService.class)); status.setText("Sharing stopped."); }); layout.addView(stop);
         Button forget = new Button(this); forget.setText("Forget enrollment key"); forget.setOnClickListener(v -> { stopService(new Intent(this, AgentService.class)); credentials.clear(); key.setText(""); status.setText("Sharing stopped and enrollment key forgotten."); }); layout.addView(forget);
-        status = new TextView(this); status.setPadding(0, 20, 0, 0); status.setGravity(Gravity.START); layout.addView(status); setContentView(layout);
+        status = new TextView(this); status.setPadding(0, 20, 0, 0); status.setGravity(Gravity.START); layout.addView(status);
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.addView(layout); setContentView(scroll);
     }
     private void startSharing() {
         try {
@@ -46,7 +48,7 @@ public class MainActivity extends Activity {
             if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) { status.setText("Allow location first."); return; }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { status.setText("Allow notifications first."); return; }
             credentials.save(uri.toString().replaceAll("/$", ""), token);
-            Intent intent = new Intent(this, AgentService.class); intent.putExtra("server", uri.toString().replaceAll("/$", "")); intent.putExtra("key", token); startForegroundService(intent); status.setText("Sharing started. Keep the Haven notification active.");
+            Intent intent = new Intent(this, AgentService.class); intent.putExtra("server", uri.toString().replaceAll("/$", "")); intent.putExtra("key", token); startForegroundService(intent); status.setText("Sharing started. Check the dashboard for connection status and keep the Haven notification active.");
         } catch (Exception e) { status.setText("Check the HTTPS server URL, enrollment key and device security settings."); }
     }
 }

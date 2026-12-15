@@ -46,8 +46,9 @@ public class AgentService extends Service implements LocationListener {
         server = intent.getStringExtra("server"); key = intent.getStringExtra("key");
         NotificationManager notifications = getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(new NotificationChannel("haven-sharing", "Haven device sharing", NotificationManager.IMPORTANCE_LOW));
+        notifications.cancel(2);
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification notice = new Notification.Builder(this, "haven-sharing").setContentTitle("Haven sharing is active").setContentText("Location and remote commands are enabled. Tap to stop.").setSmallIcon(android.R.drawable.ic_lock_lock).setContentIntent(open).setOngoing(true).build();
+        Notification notice = new Notification.Builder(this, "haven-sharing").setContentTitle("Haven sharing is active").setContentText("Check the dashboard for connection status. Tap to open.").setSmallIcon(android.R.drawable.ic_lock_lock).setContentIntent(open).setOngoing(true).build();
         try {
             startForeground(1, notice);
             locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
@@ -67,7 +68,12 @@ public class AgentService extends Service implements LocationListener {
         connection.setConnectTimeout(10000); connection.setReadTimeout(10000); connection.setInstanceFollowRedirects(false); connection.setRequestMethod("POST"); connection.setDoOutput(true);
         connection.setRequestProperty("Authorization", "Bearer " + key); connection.setRequestProperty("Content-Type", "application/json");
         try { try (OutputStream out = connection.getOutputStream()) { out.write(data.toString().getBytes(StandardCharsets.UTF_8)); }
-            if (connection.getResponseCode() == 401) { stopSelf(); throw new IllegalStateException("Device removed"); }
+            if (connection.getResponseCode() == 401) {
+                PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                Notification error = new Notification.Builder(this, "haven-sharing").setContentTitle("Haven enrollment rejected").setContentText("Enroll this device again and enter its new key.").setSmallIcon(android.R.drawable.ic_dialog_alert).setContentIntent(open).setAutoCancel(true).build();
+                getSystemService(NotificationManager.class).notify(2, error);
+                stopSelf(); throw new IllegalStateException("Device removed");
+            }
             if (connection.getResponseCode() != 200) throw new IllegalStateException("Server request failed");
             try (InputStream in = connection.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) { byte[] buffer = new byte[4096]; int count; while ((count = in.read(buffer)) != -1) { out.write(buffer, 0, count); if (out.size() > 65536) throw new IllegalStateException("Response too large"); } return new JSONObject(out.toString("UTF-8")); }
         } finally { connection.disconnect(); }
@@ -79,7 +85,7 @@ public class AgentService extends Service implements LocationListener {
             JSONArray commands = post("/api/agent/heartbeat", heartbeat).getJSONArray("commands");
             for (int i = 0; i < commands.length(); i++) {
                 JSONObject command = commands.getJSONObject(i); String id = command.getString("id"); if (!handled.add(id)) continue;
-                try { post("/api/agent/commands/" + id + "/claim", new JSONObject()); } catch (Exception ignored) { continue; }
+                try { post("/api/agent/commands/" + id + "/claim", new JSONObject()); } catch (Exception ignored) { handled.remove(id); continue; }
                 String status = "completed", detail = "";
                 try {
                     if ("lock".equals(command.getString("type"))) {
