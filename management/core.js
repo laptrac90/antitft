@@ -172,7 +172,7 @@ export function createManagementApi(storage, {
         const id = token();
         const created = await db.run(`INSERT INTO @commands (id,device_id,type,status,created_at) VALUES (?,?,?,'pending',?)
           ON CONFLICT (device_id,type) WHERE status IN ('pending','claimed') DO NOTHING`, id, d.id, type, clock());
-        return created ? json(201, { id, status: 'pending' }) : failure(409, 'A request of this type is already pending.');
+        return created ? json(201, { id, status: 'pending' }) : failure(409, 'A request of this type is already pending. Refresh for updates; requests expire after two minutes.');
       }
     }
     return failure(404, 'Not found.');

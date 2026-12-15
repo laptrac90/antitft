@@ -84,13 +84,16 @@ for (const backend of ['SQLite', ...(testUrl ? ['Postgres'] : [])]) {
       const device = (await call('/api/devices', {method:'POST', cookie:user.cookie, payload:{name:'Phone', platform:'android', capabilities:['alarm','lock']}})).data;
       const alarm = (await call(`/api/devices/${device.id}/commands`, {method:'POST', cookie:user.cookie, payload:{type:'alarm'}})).data;
       const lock = (await call(`/api/devices/${device.id}/commands`, {method:'POST', cookie:user.cookie, payload:{type:'lock'}})).data;
-      assert.equal((await call(`/api/devices/${device.id}/commands`, {method:'POST', cookie:user.cookie, payload:{type:'alarm'}})).status, 409);
+      const duplicate = await call(`/api/devices/${device.id}/commands`, {method:'POST', cookie:user.cookie, payload:{type:'alarm'}});
+      assert.equal(duplicate.status, 409);
+      assert.match(duplicate.data.error, /expire after two minutes/);
       assert.equal((await call(`/api/agent/commands/${lock.id}/claim`, {method:'POST', bearer:device.token, payload:{}})).status, 200);
       time += 120001;
+      assert.equal((await call(`/api/devices/${device.id}/commands`, {method:'POST', cookie:user.cookie, payload:{type:'alarm'}})).status, 201);
       const statuses = (await call('/api/devices', {cookie:user.cookie})).data.commands;
       assert.equal(statuses.find(c => c.id === alarm.id).status, 'expired');
       assert.equal(statuses.find(c => c.id === lock.id).status, 'unknown');
-      assert.equal((await call('/api/agent/heartbeat', {method:'POST', bearer:device.token, payload:{}})).data.commands.length, 0);
+      assert.equal((await call('/api/agent/heartbeat', {method:'POST', bearer:device.token, payload:{}})).data.commands.length, 1);
       assert.equal((await call(`/api/agent/commands/${lock.id}/claim`, {method:'POST', bearer:device.token, payload:{}})).status, 409);
     }, {clock: () => time});
   });

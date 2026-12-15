@@ -94,7 +94,7 @@ internal sealed class HavenManager : Form
         if (devices.Count == 0) Label("No devices enrolled.");
         foreach (Dictionary<string, object> d in devices) {
             string id = Convert.ToString(d["id"]), name = Convert.ToString(d["name"]); long seen = Number(d["last_seen"]), located = Number(d["located_at"]);
-            string text = name + " - " + d["platform"] + "\n" + (seen > 0 ? "Last connected: " + DateTimeOffset.FromUnixTimeMilliseconds(seen).LocalDateTime : "Waiting for agent");
+            string text = name + " - " + d["platform"] + "\n" + (seen > 0 ? "Last connected: " + DateTimeOffset.FromUnixTimeMilliseconds(seen).LocalDateTime : "Waiting for agent. On this device, start sharing and enter its enrollment key. If the key was lost, remove the device and enroll it again.");
             if (located > 0) text += "\nLocation: " + d["latitude"] + ", " + d["longitude"] + " ±" + d["accuracy"] + " m - " + DateTimeOffset.FromUnixTimeMilliseconds(located).LocalDateTime;
             Label(text); var caps = (IList)d["capabilities"];
             if (caps.Contains("alarm")) Button("Alarm - " + name, () => DeviceAction(id, "alarm"));
@@ -102,7 +102,7 @@ internal sealed class HavenManager : Form
             if (located > 0) Button("Clear location - " + name, () => DeviceAction(id, "clear"));
             Button("Remove - " + name, () => { if (MessageBox.Show("Remove " + name + " and revoke its key?", "Confirm", MessageBoxButtons.YesNo) == DialogResult.Yes) DeviceAction(id, "remove"); });
         }
-        Label("Recent requests"); foreach (Dictionary<string, object> c in (IList)data["commands"]) Label(c["type"] + " - " + c["status"] + " - " + c["detail"] + " - " + DateTimeOffset.FromUnixTimeMilliseconds(Number(c["created_at"])).LocalDateTime);
+        Label("Recent requests (refresh for updates; requests expire after two minutes)"); foreach (Dictionary<string, object> c in (IList)data["commands"]) Label(c["type"] + " - " + c["status"] + " - " + c["detail"] + " - " + DateTimeOffset.FromUnixTimeMilliseconds(Number(c["created_at"])).LocalDateTime);
         status.Text = "Updated.";
     }
     private void DeviceAction(string id, string action) {

@@ -71,8 +71,9 @@ public class ManagementActivity extends Activity {
         if (cookie != null) c.setRequestProperty("Cookie", cookie);
         try {
             if (data != null) { c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json"); try (OutputStream out = c.getOutputStream()) { out.write(data.toString().getBytes(StandardCharsets.UTF_8)); } }
-            int code = c.getResponseCode(); String setCookie = c.getHeaderField("Set-Cookie");
-            if (code >= 200 && code < 300 && setCookie != null && setCookie.startsWith("haven_session=")) cookie = setCookie.split(";", 2)[0];
+            int code = c.getResponseCode();
+            String sessionCookie = SessionCookie.find(c.getHeaderFields());
+            if (code >= 200 && code < 300 && sessionCookie != null) cookie = sessionCookie;
             InputStream stream = code < 400 ? c.getInputStream() : c.getErrorStream(); JSONObject result = new JSONObject();
             if (stream != null) try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) { byte[] buffer = new byte[4096]; int n; while ((n = in.read(buffer)) != -1) { out.write(buffer, 0, n); if (out.size() > 1048576) throw new IllegalStateException("Response too large."); } result = new JSONObject(out.toString("UTF-8")); }
             if (code < 200 || code >= 300) throw new IllegalStateException(result.optString("error", "Server request failed (" + code + ")."));
@@ -103,7 +104,7 @@ public class ManagementActivity extends Activity {
             JSONObject d = devices.optJSONObject(i); if (d == null) continue;
             String id = d.optString("id"), name = d.optString("name");
             long seen = d.optLong("last_seen", 0), located = d.optLong("located_at", 0);
-            String text = name + " · " + d.optString("platform") + "\n" + (seen > 0 ? "Last connected: " + new Date(seen) : "Waiting for agent");
+            String text = name + " · " + d.optString("platform") + "\n" + (seen > 0 ? "Last connected: " + new Date(seen) : "Waiting for agent. On this device, start sharing and enter its enrollment key. If the key was lost, remove the device and enroll it again.");
             if (located > 0) text += "\nLocation: " + d.optDouble("latitude") + ", " + d.optDouble("longitude") + " ±" + d.optDouble("accuracy") + " m · " + new Date(located);
             label(text, 16);
             JSONArray caps = d.optJSONArray("capabilities"); String capabilities = caps == null ? "" : caps.toString();
@@ -112,7 +113,7 @@ public class ManagementActivity extends Activity {
             if (located > 0) button("Clear location · " + name, () -> action(id, "clear"));
             button("Remove · " + name, () -> new AlertDialog.Builder(this).setMessage("Remove " + name + " and revoke its key?").setNegativeButton("Cancel", null).setPositiveButton("Remove", (dialog, which) -> action(id, "remove")).show());
         }
-        label("Recent requests", 18); JSONArray commands = data.optJSONArray("commands");
+        label("Recent requests (refresh for updates; requests expire after two minutes)", 18); JSONArray commands = data.optJSONArray("commands");
         if (commands != null) for (int i = 0; i < commands.length(); i++) { JSONObject c = commands.optJSONObject(i); if (c != null) label(c.optString("type") + " · " + c.optString("status") + " · " + c.optString("detail") + " · " + new Date(c.optLong("created_at")), 14); }
         status.setText("Updated.");
     }
