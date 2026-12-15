@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b28">
+  <meta name="description" content="A simple home for your device security.">
+  <title>Haven — Device Security</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-3.8 8-10V5l-8-3-8 3v7c0 6.2 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-9 9M19 14v5H5V5h5"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20M9 16v4m6-4v4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a5 5 0 0 1 6 0M12 19h.01"/></symbol>
+</svg>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="#overview" class="brand" aria-label="Haven home"><span class="brand-mark"><svg><use href="#i-shield"/></svg></span><span>haven<span class="brand-dot">.</span><small>DEVICE SECURITY</small></span></a>
+    <div class="side-label">YOUR SPACE</div>
+    <nav aria-label="Main navigation">
+      <a class="nav-link active" href="#overview"><svg><use href="#i-grid"/></svg> Overview <span class="nav-arrow">›</span></a>
+      <a class="nav-link" href="management.html"><svg><use href="#i-device"/></svg> Manage devices</a>
+      <a class="nav-link" href="#location"><svg><use href="#i-pin"/></svg> Location</a>
+      <a class="nav-link" href="#activity"><svg><use href="#i-clock"/></svg> Activity</a>
+      <a class="nav-link" href="#getting-started"><svg><use href="#i-shield"/></svg> Getting started</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="side-illustration"><svg><use href="#i-shield"/></svg></div><strong>A little more peace of mind.</strong><p>Simple tools to help you stay close to what matters.</p><span>MADE FOR YOUR DEVICES <span>↗</span></span></div>
+    <div class="side-footer"><span class="status-dot"></span> Made with care <span>© Haven</span></div>
+  </aside>
+  <main id="overview" class="main">
+    <header class="topbar"><div class="breadcrumb">YOUR SPACE <span>/</span> <strong>Overview</strong></div><div class="top-right"><span class="online-chip"><span class="status-dot"></span><span id="connectionTop">Online</span></span><span class="avatar">H</span></div></header>
+    <div class="content">
+      <div class="welcome"><div><div class="eyebrow"><span class="sparkle">✳</span> YOUR DEVICE DASHBOARD</div><h1>Good to see you<span class="heading-dot">.</span></h1><p>A little peace of mind, all in one place.</p></div><div class="date-block"><span>TODAY</span><strong id="today"></strong></div></div>
+      <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><div class="hero-kicker"><span class="tiny-dot"></span> YOUR SPACE, SIMPLIFIED</div><h2 id="hero-title">Keep what matters<br><em>close to you.</em></h2><p>Find this device, check its status, or sound an alarm — all from one simple dashboard.</p><a href="#location" class="hero-link">Explore your dashboard <svg><use href="#i-arrow"/></svg></a></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="art-sparkle one">✳</span><span class="art-sparkle two">✦</span><div class="shield-back"><svg viewBox="0 0 130 150"><path d="M65 7 116 27v40c0 36-20 61-51 75C34 128 14 103 14 67V27Z" fill="#bfe8d4"/><path d="M65 20 104 35v33c0 27-15 47-39 60C41 115 26 95 26 68V35Z" fill="#d9f3e4"/><path d="m48 70 12 12 25-27" fill="none" stroke="#2b775c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="floating-badge"><span>✓</span> Here when you need it</div></div><div class="hero-index">01 / YOUR OVERVIEW</div></section>
+      <div class="section-heading"><div><div class="eyebrow muted">AT A GLANCE</div><h2>Your device, your control</h2><p>Everything you need, right where you need it.</p></div><span class="section-note"><span class="status-dot"></span> THIS DEVICE</span></div>
+      <p class="scope-note">This dashboard controls this device. <a href="management.html">Manage your enrolled devices →</a></p>
+      <div class="cards-grid">
+        <section class="card location-card" id="location" aria-labelledby="location-title"><div class="card-top"><div class="card-icon mint"><svg><use href="#i-pin"/></svg></div><span class="card-index">01 / LOCATE</span></div><h3 id="location-title">Find this device</h3><p>See the last location shared by this device.</p><div class="map-art" aria-hidden="true"><svg viewBox="0 0 600 190" preserveAspectRatio="xMidYMid slice"><rect width="600" height="190" fill="#e7f0e9"/><path d="M0 42 130 12 211 62 303 28 390 70 501 32 600 46v144H0Z" fill="#dcebe0"/><path d="M-30 154 133 91l94 31 121-67 116 49 171-51M-20 65l118 27 67 98m34-190 47 71-18 119M404-20l-28 75 38 135M550-10l-40 85 58 115" fill="none" stroke="#fff" stroke-width="7" opacity=".78"/><path d="M-20 154 133 91l94 31 121-67 116 49 171-51" fill="none" stroke="#c1daca" stroke-width="2" stroke-dasharray="5 6"/><circle cx="315" cy="94" r="32" fill="#91c9a8" opacity=".23"/><circle cx="315" cy="94" r="19" fill="#91c9a8" opacity=".3"/><path d="M315 62c-11 0-20 8-20 19 0 14 20 27 20 27s20-13 20-27c0-11-9-19-20-19Z" fill="#347e5f"/><circle cx="315" cy="81" r="6" fill="#fff"/></svg><span class="map-label">MAP ILLUSTRATION <span>↗</span></span></div><div class="location-detail"><span class="small-icon"><svg><use href="#i-pin"/></svg></span><div><strong id="locationName">Location not shared yet</strong><span id="locationMeta">Your location stays on this device.</span></div></div><div class="card-actions"><button class="button primary" id="locateButton">Share location <svg><use href="#i-arrow"/></svg></button><a id="mapsLink" class="text-link hidden" href="#" target="_blank" rel="noopener noreferrer">Open map <svg><use href="#i-external"/></svg></a><button id="clearLocation" class="clear-link hidden" type="button">Clear</button></div><p class="inline-message" id="locationMessage" role="status"></p></section>
+        <section class="card alarm-card" aria-labelledby="alarm-title"><div class="card-top"><div class="card-icon peach"><svg><use href="#i-bell"/></svg></div><span class="card-index">02 / ALERT</span></div><h3 id="alarm-title">Sound an alarm</h3><p>Need help finding your device nearby?</p><div class="alarm-visual" aria-hidden="true"><div class="sound-ring ring-one"></div><div class="sound-ring ring-two"></div><div class="sound-center"><svg><use href="#i-bell"/></svg></div><span class="sound-sparkle a">✦</span><span class="sound-sparkle b">✳</span></div><div class="alarm-copy"><strong id="alarmStatus">Ready when you need it</strong><span>Play a sound on this device.</span></div><button class="button secondary" id="alarmButton"><svg><use href="#i-bell"/></svg> Play alarm</button><p class="inline-message" id="alarmMessage" role="status"></p></section>
+        <section class="card device-card" aria-labelledby="device-title"><div class="card-top"><div class="card-icon lavender"><svg><use href="#i-device"/></svg></div><span class="card-index">03 / STATUS</span></div><h3 id="device-title">Device status</h3><p>A quick look at your current device.</p><div class="device-visual" aria-hidden="true"><div class="device-outline"><svg><use href="#i-device"/></svg><span class="device-check">✓</span></div><span class="device-caption">THIS DEVICE</span></div><div class="device-details"><div><span>Device</span><strong id="deviceName">This device</strong></div><div><span>Connection</span><strong><i class="status-dot" id="connectionDot"></i> <span id="connectionStatus">Online</span></strong></div><div><span>Battery</span><strong id="batteryStatus">Unavailable</strong></div></div></section>
+      </div>
+      <div class="lower-grid"><section class="card activity-card" id="activity"><div class="lower-title"><div><div class="eyebrow muted">THE LATEST</div><h3>Recent activity</h3></div><span class="subtle-label">ON THIS DEVICE</span></div><div id="activityList" class="activity-list"></div></section><section class="card getting-card" id="getting-started"><div class="lower-title"><div><div class="eyebrow muted">A GOOD PLACE TO START</div><h3>Make yourself at home</h3></div><span class="little-star">✳</span></div><p>Haven works best when it’s easy to reach.</p><div class="setup-row"><span class="setup-number">01</span><div><strong>Keep Haven close</strong><span>Install this app on Windows or Android for quick access.</span></div></div><button class="install-link" id="installButton"><svg><use href="#i-download"/></svg> <span>How to install Haven</span> <span>↗</span></button><p class="install-help hidden" id="installHelp">In Chrome or Edge, open the browser menu and choose “Install app” or “Add to home screen”. Availability depends on your browser.</p></section></div>
+      <footer><span>Haven <span class="heading-dot">✳</span> A little more peace of mind.</span><span>Built for the moments that matter.</span></footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>
