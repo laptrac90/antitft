@@ -12,23 +12,29 @@ Haven is an experimental, self-hosted device management prototype. It includes a
 
 This is a prototype, not a production security service. It has no multi-factor authentication, email verification, password recovery, remote wipe, push delivery, or independent security audit. Use only with devices you own or have permission to manage. A public deployment requires HTTPS, secure hosting and further security review. Commands expire after two minutes; a device that is offline or whose agent is stopped cannot receive them. A reported lock request does not independently verify that the screen actually locked. The Android debug APK is for testing and must not be used as a production release.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:768db0b0c874165adaf4e11ba68b26ecda02f1f94751df82ce7dfd3df1318cb2 -->
+
 ## Server and dashboard
 
-Install Node.js 24, then run `npm start` and visit http://localhost:4173. The server binds to loopback by default. Data is stored in a private SQLite file at `~/.local/share/haven/haven.sqlite`; `HAVEN_DB_PATH` changes this location. Accounts have separate devices, location and command histories. Passwords are hashed; session and device keys are stored as hashes. Device location stays on the server until it is cleared or the device is removed. If the agent is still sharing, a cleared location may be sent again on its next update.
+Install Node.js 24, then run `npm ci` and `npm start` and visit http://localhost:4173. The server binds to loopback by default. Data is stored in a private SQLite file at `~/.local/share/haven/haven.sqlite`; `HAVEN_DB_PATH` changes this location. Accounts have separate devices, location and command histories. Passwords are hashed; session and device keys are stored as hashes. Device location stays on the server until it is cleared or the device is removed. If the agent is still sharing, a cleared location may be sent again on its next update.
 
-For agents on other devices, place the server behind a correctly configured HTTPS reverse proxy with a trusted certificate. Keep the Node server bound to loopback and set `HAVEN_SECURE_COOKIES=1` and `HAVEN_PUBLIC_ORIGIN=https://your-hostname` before starting it. Do not expose the plain HTTP server to the internet. The local Preview is for development and does not provide a publicly reachable HTTPS server for native agents.
+For an internet deployment with Supabase Postgres and Vercel HTTPS, follow the [deployment and PowerShell build guide](docs/remote-and-build.md). To host the Node server yourself, place it behind a correctly configured HTTPS reverse proxy with a trusted certificate. Keep the Node server bound to loopback and set `HAVEN_SECURE_COOKIES=1` and `HAVEN_PUBLIC_ORIGIN=https://your-hostname` before starting it. Do not expose the plain HTTP server to the internet. The local Preview is for development and does not provide a publicly reachable HTTPS server for native agents.
 
 In **Manage devices**, create an account, enroll each device and copy the enrollment key directly into that device's agent. Treat the key as a password; it is displayed only once. Removing a device revokes its key and deletes its stored location and commands. The dashboard shows a command as pending, claimed, completed, failed, expired, or unknown. A claimed command whose result cannot be reported becomes unknown rather than being replayed automatically.
 
 ## Android agent
 
-Build with Android SDK 35, build tools 34.0.0, JDK 17, and Gradle 8.9: from `clients/android`, run `gradle --no-daemon :app:assembleDebug`. Install the debug APK only on a test device. Open Haven Agent, enter the HTTPS server origin and enrollment key, allow location and notifications, and start sharing. Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
+Build with Android SDK 35, build tools 34.0.0, JDK 17, and Gradle 8.9: from `clients/android`, run `./gradlew --no-daemon :app:assembleDebug` (or follow the PowerShell build guide). Install the debug APK only on a test device. Open Haven Agent, enter the HTTPS server origin and enrollment key, allow location and notifications, and start sharing. Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
 
 ## Windows agent
 
-Run `clients/windows/HavenAgent.ps1` in Windows PowerShell 5.1 in the interactive desktop session. Enter the HTTPS server origin and enrollment key, and type YES to start. The key is encrypted for the current Windows user in `%LOCALAPPDATA%\Haven\agent.key`; delete this file to forget it. Keep the visible console open. Windows location access must be enabled, and the Windows user must allow location. Locking uses the current interactive session; Windows may reject or be unable to perform it. This source script is not a packaged Windows installer or EXE.
+Run `clients/windows/HavenAgent.ps1` in Windows PowerShell 5.1 in the interactive desktop session. Enter the HTTPS server origin and enrollment key, and type YES to start. The key is encrypted for the current Windows user in `%LOCALAPPDATA%\Haven\agent.key`; delete this file to forget it. Keep the visible console open. Windows location access must be enabled, and the Windows user must allow location. Locking uses the current interactive session; Windows may reject or be unable to perform it. The PowerShell build guide packages this script with a Windows console EXE.
 
-## Original local dashboard
+
+
+<!-- /coderabbit-ai-generated:v1 -->## Original local dashboard
 
 The overview still provides local location and alarm controls without an account. Its saved location remains in that browser, separate from the server. Opening a map sends coordinates to OpenStreetMap. The web app shell can be installed with Chrome or Edge and used offline after the first load; it cannot perform operating-system remote locking.
 

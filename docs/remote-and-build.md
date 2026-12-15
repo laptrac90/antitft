@@ -1,0 +1,97 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+# Haven: Supabase HTTPS deployment and app builds
+
+## Deploy the dashboard and API
+
+Haven serves the browser dashboard and device API at the same HTTPS URL. Vercel runs the Node.js function and serves the web files. Supabase provides the PostgreSQL database. Keep the database credentials in the server's environment only. The agents need only the Haven HTTPS URL and their own enrollment key.
+
+1. Apply [the migration](../supabase/migrations/20261215110000_haven.sql) to the intended Supabase project once, before starting the server. For a manual setup, paste the file into the Supabase SQL Editor and run it in a single transaction (wrap it in `BEGIN;` and `COMMIT;`). If the migration was already applied, continue to the next step.
+2. In the Supabase SQL Editor, create a dedicated login with a password generated in your password manager. Replace the placeholder locally before running this SQL, and avoid saving it as a shared query. For PowerShell users with `psql` installed, `CREATE ROLE haven_runtime LOGIN IN ROLE haven_app;` followed by the interactive `\password haven_runtime` command sets the password without putting it into the query text.
+
+   ```sql
+   CREATE ROLE haven_runtime LOGIN IN ROLE haven_app PASSWORD 'REPLACE_WITH_A_STRONG_PASSWORD';
+   ```
+
+3. In **Supabase → Connect → Transaction pooler**, copy your connection string. Use `haven_runtime.<project-ref>` as the username and replace the password placeholder with the URL-encoded role password. Use the copied host and port. The string should look like `postgresql://haven_runtime.<project-ref>:<encoded-password>@<pooler-host>:6543/postgres`, without a query string. TLS is enabled with certificate validation. If your connection requires the Supabase CA certificate, add its PEM as `HAVEN_DATABASE_CA` on the server.
+4. From the repository root, with Node.js 24 installed, run in PowerShell:
+
+   ```powershell
+   npm.cmd ci
+   npm.cmd test
+   npx.cmd --yes vercel@latest login
+   npx.cmd --yes vercel@latest link
+   ```
+
+   In the linked Vercel project, add `HAVEN_DATABASE_URL` as a **Secret** for Production and paste the pooler URL there. If you want to enforce one domain, set `HAVEN_PUBLIC_ORIGIN` to that deployment origin, for example `https://haven.example.com`, with no trailing slash. It defaults to the origin serving the HTTPS request, so do not set a custom origin until its domain is configured.
+
+   ```powershell
+   npx.cmd --yes vercel@latest --prod
+   ```
+
+5. Open the production HTTPS URL and choose **Manage devices**. Create an account or use an imported account and enroll the device. Enter the same HTTPS URL (without a path) and the device's enrollment key in the agent. Make sure the production URL is reachable from the agent without a Vercel login screen.
+
+### Optional: bring over an existing SQLite database
+
+Before first use of the hosted dashboard, stop the old server and back up its SQLite file. Use the app's dedicated pooler URL and certificate if required. Importing keeps accounts, locations, existing device keys, and history. Dashboard users sign in again. Pending and claimed commands become expired and unknown, respectively, so the new server never replays a command from the old server.
+
+```powershell
+$connection = Read-Host 'Haven pooler URL' -AsSecureString
+$pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($connection)
+try {
+    $env:HAVEN_DATABASE_URL = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+    node scripts/import-sqlite.js "$HOME/.local/share/haven/haven.sqlite"
+    if ($LASTEXITCODE -ne 0) { throw 'Import failed' }
+} finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    Remove-Item Env:HAVEN_DATABASE_URL -ErrorAction SilentlyContinue
+}
+```
+
+After importing, point the agents at the new HTTPS URL and continue using their existing enrollment keys. The import refuses a nonempty target.
+
+## Build Windows and Android from Windows PowerShell
+
+These commands assume a Windows 10 or 11 PC with Windows PowerShell 5.1, .NET Framework 4.8 and the repository checked out. Run them from the repository root. For Android, install JDK 17 and the [Android SDK Command-line Tools](https://developer.android.com/studio/command-line/sdkmanager) (the Android Studio SDK Manager has an **Android SDK Command-line Tools (latest)** entry).
+
+```powershell
+# Install a JDK if you do not already have one.
+winget install --exact --id Microsoft.OpenJDK.17 --accept-source-agreements --accept-package-agreements
+
+# Adjust these paths if your JDK or SDK is in a different folder.
+$env:JAVA_HOME = (Get-ChildItem "$env:ProgramFiles\Microsoft" -Directory -Filter 'jdk-17*' |
+    Sort-Object Name -Descending | Select-Object -First 1).FullName
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
+$sdkmanager = "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat"
+
+& $sdkmanager --licenses
+& $sdkmanager 'platform-tools' 'platforms;android-35' 'build-tools;34.0.0'
+if ($LASTEXITCODE -ne 0) { throw 'Android SDK installation failed' }
+
+# Build both; alternatively pass -Target Windows or -Target Android.
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Build-Apps.ps1 -Target All
+```
+
+### Run the Windows agent
+
+`dist\Haven-windows.zip` contains the console launcher and its PowerShell script. Extract both into the same folder. The commands below run it with `RemoteSigned` only for the current shell; organizational policy still takes precedence. If Windows blocks downloaded files, verify their source before unblocking them.
+
+```powershell
+Expand-Archive -LiteralPath .\dist\Haven-windows.zip -DestinationPath .\dist\Haven-Windows -Force
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+& .\dist\Haven-Windows\HavenAgent.exe
+```
+
+Enter the Haven HTTPS URL and enrollment key, then type `YES` to start. Enable Windows location access if you want location updates. Keep the console open; press Ctrl+C to stop. Windows stores the key encrypted for the current user.
+
+### Install the Android test APK
+
+With USB debugging enabled on a test phone, connect it by USB and approve the prompt on the phone:
+
+```powershell
+& "$env:ANDROID_HOME\platform-tools\adb.exe" devices
+& "$env:ANDROID_HOME\platform-tools\adb.exe" install -r .\dist\Haven-android-debug.apk
+```
+
+Open Haven Agent, enter the Haven HTTPS URL and enrollment key, then start sharing. Grant location and notification permissions as prompted. Enable device administrator in the app for lock requests. After a device or process restart, start sharing again. The APK is signed with a debug key for testing; distribute a separately signed release build for production use.
