@@ -82,6 +82,14 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 & .\dist\Haven-Windows\HavenAgent.exe
 ```
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:36032eeb07d0abb5d2ee2ada0a1cd9a1889022ac1b242159efe75c03fc82a389 -->
+
+If PowerShell reports that the script is blocked after downloading the package, verify its source and then run `Unblock-File .\dist\Haven-Windows\HavenAgent.ps1` before launching it again. Organizational execution policy can still prevent the script from running. The launcher keeps its window open after an error when started from File Explorer, so you can read the error message. Rebuild the Windows package with `.\build-apps.cmd -Target Windows` to pick up launcher changes.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Enter the Haven HTTPS URL and enrollment key, then type `YES` to start. Enable Windows location access if you want location updates. Keep the console open; press Ctrl+C to stop. Windows stores the key encrypted for the current user.
 
 ### Install the Android test APK
