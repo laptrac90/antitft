@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $token = $env:HAVEN_TEST_TOKEN
 $global:HavenTestAnswers = switch ($Scenario) {
   'retry' { @('https://haven.example.com', 'wrong-key', "  $token  ", 'NO') }
+  'supabase-ref' { @('abcdefghijklmnopqrst', $token, 'NO') }
+  'supabase-url' { @('https://abcdefghijklmnopqrst.supabase.co/', $token, 'NO') }
   'supabase' { @('https://project.supabase.co', 'N', 'https://haven.example.com', $token, 'NO') }
   'invalid-saved' { @('https://haven.example.com', 'Y', $token, 'NO') }
   'unreadable-saved' { @('https://haven.example.com', 'Y', $token, 'NO') }
@@ -19,6 +21,7 @@ function global:Add-Type { }
 function global:Read-Host {
   param([string]$Prompt, [switch]$AsSecureString)
   if ($Prompt -eq 'Type YES to start') {
+    if ($Scenario -in 'supabase-ref', 'supabase-url' -and $server -cne 'https://abcdefghijklmnopqrst.supabase.co/functions/v1/haven') { throw 'Incorrect Supabase agent endpoint.' }
     if ($key -cne $env:HAVEN_TEST_TOKEN -or $headers.Authorization -cne "Bearer $env:HAVEN_TEST_TOKEN") { throw 'The agent did not use the expected key.' }
     Write-Host 'Accepted expected key'
   }

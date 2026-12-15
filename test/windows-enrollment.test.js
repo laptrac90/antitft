@@ -14,6 +14,8 @@ const agent = fileURLToPath(new URL('../clients/windows/HavenAgent.ps1', import.
 
 for (const [scenario, warning] of [
   ['retry', /Invalid enrollment key/],
+  ['supabase-ref', /Accepted expected key/],
+  ['supabase-url', /Accepted expected key/],
   ['supabase', /Supabase project URL/],
   ['invalid-saved', /Invalid enrollment key/],
   ['unreadable-saved', /saved enrollment key could not be read/],

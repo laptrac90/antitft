@@ -13,13 +13,16 @@ public static class HavenWindows {
 '@
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 while ($true) {
-  $server = (Read-Host 'Haven dashboard HTTPS URL').Trim().TrimEnd('/')
+  $server = (Read-Host 'Haven dashboard HTTPS URL or Supabase project reference').Trim().TrimEnd('/')
+  if ($server -cmatch '^[a-z0-9]{20}$') { $server = "https://$server.supabase.co" }
   $serverUri = $null
   if (-not [Uri]::TryCreate($server, [UriKind]::Absolute, [ref]$serverUri) -or $serverUri.Scheme -ne 'https' -or $serverUri.UserInfo -or $serverUri.Query -or $serverUri.Fragment -or $serverUri.AbsolutePath -ne '/') {
     Write-Warning 'Enter the HTTPS address of the Haven dashboard, for example https://haven.example.com, without a path.'
     continue
   }
-  if ($serverUri.DnsSafeHost.EndsWith('.supabase.co', [StringComparison]::OrdinalIgnoreCase)) {
+  if ($serverUri.DnsSafeHost -cmatch '^[a-z0-9]{20}\.supabase\.co$' -and $serverUri.IsDefaultPort) {
+    $server += '/functions/v1/haven'
+  } elseif ($serverUri.DnsSafeHost.EndsWith('.supabase.co', [StringComparison]::OrdinalIgnoreCase)) {
     Write-Warning 'This looks like a Supabase project URL. Normally you need the HTTPS address where you open the Haven dashboard.'
     if ((Read-Host 'Use this URL anyway? [y/N]') -notmatch '^[Yy](es)?$') { continue }
   }

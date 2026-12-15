@@ -1,0 +1,2 @@
+[functions.haven]
+verify_jwt = false

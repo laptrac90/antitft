@@ -36,8 +36,16 @@ On Windows, run `.\build-apps.cmd` from the repository root to build both the Wi
 
 Open Haven Agent, enter the HTTPS server origin and enrollment key, allow location and notifications, and start sharing. Enable device administrator permission separately if remote lock is desired. The app stores the key encrypted using Android Keystore; use **Forget enrollment key** to remove it. The foreground service shows a persistent notification and can be stopped in the app. After the process or device is restarted, start sharing again. Location and alarm availability depend on device settings and Android restrictions.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0f415728e08239200fff74f49d4d66146a3b40378b12539c7abea47d3c1ff678 -->
+
 ## Windows agent
 
+For a Supabase-based setup without a separate hosted dashboard, see [the local dashboard guide](docs/supabase-local-dashboard.md).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 Run `clients/windows/HavenAgent.ps1` in Windows PowerShell 5.1 in the interactive desktop session. Enter the HTTPS server origin and enrollment key, and type YES to start. The key is encrypted for the current Windows user in `%LOCALAPPDATA%\Haven\agent.key`; delete this file to forget it. Keep the visible console open. Windows location access must be enabled, and the Windows user must allow location. Locking uses the current interactive session; Windows may reject or be unable to perform it. The PowerShell build guide packages this script with a Windows console EXE.
 
 

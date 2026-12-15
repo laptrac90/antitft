@@ -7,3 +7,5 @@
 /clients/android/.gradle/
 /clients/android/**/build/
 /clients/android/local.properties
+/supabase/functions/_shared/
+/supabase/functions/haven/node_modules/
