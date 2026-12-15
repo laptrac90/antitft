@@ -1,4 +1,5 @@
 import { randomBytes, scrypt, createHash, timingSafeEqual } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { promisify } from 'node:util';
 import { Readable } from 'node:stream';
 
