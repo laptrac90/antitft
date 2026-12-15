@@ -44,12 +44,7 @@ internal static class HavenLauncher
             {
                 process.WaitForExit();
                 if (process.ExitCode != 0)
-                    return Fail("Haven stopped with exit code " + process.ExitCode + ".\n" +
-                        "If PowerShell says scripts are disabled, open PowerShell in this folder and run:\n" +
-                        "  Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned\n" +
-                        "  .\\HavenAgent.exe\n" +
-                        "If the downloaded script is blocked, verify its source before unblocking it. " +
-                        "Your organization's policy may still prevent it from running.", process.ExitCode);
+                    return Fail("Haven stopped with exit code " + process.ExitCode + ". See the error above.", process.ExitCode);
                 return process.ExitCode;
             }
         }

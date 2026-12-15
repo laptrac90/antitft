@@ -12,19 +12,39 @@ public static class HavenWindows {
 }
 '@
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$server = (Read-Host 'Haven server HTTPS URL').TrimEnd('/')
-$serverUri = $null
-if (-not [Uri]::TryCreate($server, [UriKind]::Absolute, [ref]$serverUri) -or $serverUri.Scheme -ne 'https' -or $serverUri.UserInfo -or $serverUri.Query -or $serverUri.Fragment -or $serverUri.AbsolutePath -ne '/') { throw 'Enter the HTTPS origin, for example https://haven.example.com.' }
+while ($true) {
+  $server = (Read-Host 'Haven dashboard HTTPS URL').Trim().TrimEnd('/')
+  $serverUri = $null
+  if (-not [Uri]::TryCreate($server, [UriKind]::Absolute, [ref]$serverUri) -or $serverUri.Scheme -ne 'https' -or $serverUri.UserInfo -or $serverUri.Query -or $serverUri.Fragment -or $serverUri.AbsolutePath -ne '/') {
+    Write-Warning 'Enter the HTTPS address of the Haven dashboard, for example https://haven.example.com, without a path.'
+    continue
+  }
+  if ($serverUri.DnsSafeHost.EndsWith('.supabase.co', [StringComparison]::OrdinalIgnoreCase)) {
+    Write-Warning 'This looks like a Supabase project URL. Normally you need the HTTPS address where you open the Haven dashboard.'
+    if ((Read-Host 'Use this URL anyway? [y/N]') -notmatch '^[Yy](es)?$') { continue }
+  }
+  break
+}
 $keyDirectory = Join-Path $env:LOCALAPPDATA 'Haven'
 $keyFile = Join-Path $keyDirectory 'agent.key'
-if ((Test-Path $keyFile) -and ((Read-Host 'Use the saved enrollment key? [Y/n]') -notmatch '^[Nn]')) {
-  $secureKey = Get-Content -Raw $keyFile | ConvertTo-SecureString
-} else {
-  $secureKey = Read-Host 'Enrollment key' -AsSecureString
+$useSavedKey = (Test-Path $keyFile) -and ((Read-Host 'Use the saved enrollment key? [Y/n]') -notmatch '^[Nn]')
+while ($true) {
+  if ($useSavedKey) {
+    try { $secureKey = ConvertTo-SecureString -String (Get-Content -Raw $keyFile).Trim() }
+    catch { Write-Warning 'The saved enrollment key could not be read. Enter the key again.'; $useSavedKey = $false; continue }
+  } else {
+    $secureKey = Read-Host 'Enrollment key' -AsSecureString
+  }
+  $keyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
+  try { $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer).Trim() } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($keyPointer) }
+  if ($key -cmatch '^[A-Za-z0-9_-]{43}$') {
+    $secureKey = ConvertTo-SecureString -String $key -AsPlainText -Force
+    break
+  }
+  $key = $null
+  $useSavedKey = $false
+  Write-Warning 'Invalid enrollment key. In the Haven dashboard, open Manage devices, enroll this device, and copy the 43-character key. It is shown only once; create a new enrollment if needed.'
 }
-$keyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
-try { $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($keyPointer) }
-if ($key -notmatch '^[A-Za-z0-9_-]{43}$') { throw 'Invalid enrollment key.' }
 $headers = @{ Authorization = "Bearer $key" }
 Write-Host 'This agent shares this device location and receives alarm and lock requests while this window is open.'
 if ((Read-Host 'Type YES to start') -cne 'YES') { exit }
